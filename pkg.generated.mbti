@@ -1,0 +1,119 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "tomsabay/moon_hnsw"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn binary_quantize(Array[Double], threshold? : Double) -> BinaryCode
+
+pub fn binary_rerank_search(Metric, Array[Int32], Array[BinaryCode], Array[Array[Double]], Array[Double], Int32, oversample? : Int32) -> Array[SearchResult] raise HnswError
+
+pub fn exact_knn_search(Metric, Array[(Int32, Array[Double])], Array[Double], Int32) -> Array[SearchResult] raise HnswError
+
+pub fn hamming_distance(BinaryCode, BinaryCode) -> Int32 raise HnswError
+
+pub fn l2_norm(FixedArray[Double]) -> Double
+
+pub fn metric_from_code(Int32) -> Metric raise HnswError
+
+pub fn normalize_vector(FixedArray[Double]) -> FixedArray[Double]
+
+pub fn recall_at_k(Array[SearchResult], Array[SearchResult]) -> Double
+
+pub fn to_fixed_vec(Array[Double]) -> FixedArray[Double]
+
+pub fn vector_distance_prepared(Metric, FixedArray[Double], FixedArray[Double]) -> Double
+
+pub fn vector_distance_raw(Metric, FixedArray[Double], FixedArray[Double]) -> Double raise HnswError
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror HnswError {
+  DimensionMismatch(String)
+  DuplicateId(String)
+  IdNotFound(String)
+  InvalidConfig(String)
+  InvalidBinary(String)
+  InvalidArgument(String)
+}
+pub impl Show for HnswError
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct BinaryCode {
+  dim : Int32
+  words : FixedArray[UInt64]
+}
+
+#derive(Eq, @debug.Debug)
+pub struct HnswConfig {
+  dim : Int32
+  metric : Metric
+  m : Int32
+  m_max0 : Int32
+  ef_construction : Int32
+  ef_search : Int32
+  use_heuristic : Bool
+  seed : UInt64
+}
+pub fn HnswConfig::new(Int32, metric? : Metric, m? : Int32, ef_construction? : Int32, ef_search? : Int32, use_heuristic? : Bool, seed? : UInt64) -> Self raise HnswError
+
+pub struct HnswIndex {
+  // private fields
+}
+pub fn HnswIndex::config(Self) -> HnswConfig
+pub fn HnswIndex::contains(Self, Int32) -> Bool
+pub fn HnswIndex::delete(Self, Int32) -> Bool
+pub fn HnswIndex::from_bytes(Bytes) -> Self raise HnswError
+pub fn HnswIndex::get_metadata(Self, Int32) -> Array[(String, String)]?
+pub fn HnswIndex::insert(Self, Int32, Array[Double], meta? : Array[(String, String)]) -> Unit raise HnswError
+pub fn HnswIndex::len(Self) -> Int32
+pub fn HnswIndex::new(HnswConfig) -> Self
+pub fn HnswIndex::search(Self, Array[Double], Int32, ef? : Int32?) -> Array[SearchResult] raise HnswError
+pub fn HnswIndex::search_with_filter(Self, Array[Double], Int32, (Int32, Array[(String, String)]) -> Bool, ef? : Int32?) -> Array[SearchResult] raise HnswError
+pub fn HnswIndex::stats(Self) -> HnswStats
+pub fn HnswIndex::to_bytes(Self) -> Bytes
+pub fn HnswIndex::upsert(Self, Int32, Array[Double], meta? : Array[(String, String)]) -> Unit raise HnswError
+
+#derive(Eq, @debug.Debug)
+pub struct HnswStats {
+  total_nodes : Int32
+  active_nodes : Int32
+  deleted_nodes : Int32
+  max_layer : Int32
+  dim : Int32
+  avg_degree_layer0 : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Metric {
+  Cosine
+  L2
+  DotProduct
+}
+pub fn Metric::code(Self) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub struct SearchResult {
+  id : Int32
+  distance : Double
+}
+pub fn SearchResult::distance(Self) -> Double
+pub fn SearchResult::id(Self) -> Int32
+
+pub struct Sq8Quantizer {
+  dim : Int32
+  mins : FixedArray[Double]
+  scales : FixedArray[Double]
+}
+pub fn Sq8Quantizer::asymmetric_l2(Self, Array[Double], Bytes) -> Double raise HnswError
+pub fn Sq8Quantizer::asymmetric_neg_dot(Self, Array[Double], Bytes) -> Double raise HnswError
+pub fn Sq8Quantizer::decode(Self, Bytes) -> FixedArray[Double] raise HnswError
+pub fn Sq8Quantizer::encode(Self, Array[Double]) -> Bytes raise HnswError
+pub fn Sq8Quantizer::fit(Int32, Array[Array[Double]]) -> Self raise HnswError
+
+// Type aliases
+
+// Traits
